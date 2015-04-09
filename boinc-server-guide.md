@@ -333,7 +333,7 @@ Edit your `.bashrc` file to include something like
 
 If running in a virtualbox, make sure you port-forward port 80 to the guest port 80. The easiest way to do this is to run virtualbox as root. Apparently there are some other ways to route host:80 to host:8080 to guest:80 using iptables but I could'’t get it to work. Alternatively, you could just port-forward port 8080 and access your site at <http://hosturl:8080/PROJECTNAME>.
 
-To do forward ports in virtualbox, select the virtual server and open up `Settings` $\rightarrow$ `Network` $\rightarrow$ `Advanced (under NAT)` $\rightarrow$ `Port Forward`. 
+To do forward ports in virtualbox, select the virtual server and open up `Settings` `-->` `Network` `-->` `Advanced (under NAT)` `-->` `Port Forward`. 
 
 Additionally, we found that virtualized servers became unstable when running for long periods of time with frequent communication to clients when using the NAT network settings. The solution was to obtain a
 separate IP address for the virtual server and using bridged networking. 
