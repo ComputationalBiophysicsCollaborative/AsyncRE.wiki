@@ -1,4 +1,4 @@
-1. [[AsyncRE manual|asyncre-manual]]
-2. [[AsyncRE developer's guide|developers-guide]]
-3. [[BOINC Server configuration guide|boinc-server-guide]]
-4. [[BOINC App development guide|boinc-app-guide]]
+1. [[AsyncRE manual|AsyncRE-manual]]
+2. [[AsyncRE developer's guide|Developers-guide]]
+3. [[BOINC Server configuration guide|Boinc-Server-Guide]]
+4. [[BOINC App development guide|Boinc-App-guide]]
