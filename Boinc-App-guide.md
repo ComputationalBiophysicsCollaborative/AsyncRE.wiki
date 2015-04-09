@@ -1,38 +1,34 @@
-Project Initialization and App Deployment
-=========================================
+# 1. Project Initialization and App Deployment
 
-Project Setup
--------------
+## 1.1 Project Setup
 
-Inside your project directory, which from here on out we will call
-`$PROJECTHOME`, do the following.
+Inside your project directory, which from here on out we will call `$PROJECTHOME`, do the following.
 
-### Application Setup
+### 1.1.1 Application Setup
 
-Under the apps directory, create a directory structure for you
-application of the form
+Under the apps directory, create a directory structure for you application of the form
 
-~~~~ {.bash language="bash"}
-  appname
-      version_number
-          architecture
-              file_1
-              file_2
-              ...
-~~~~
+```bash
+    appname
+        version_number
+            architecture
+                file_1
+                file_2
+                ...
+```
 
 For example:
 
-~~~~ {.bash language="bash"}
-  impact
-      1.0
-          i686-pc-linux-gnu
-              impact_1.0_i686-pc-linux-gnu
-              version.xml
-          x86_64-pc-linux-gnu
-              impact_1.0_x86_64-pc-linux-gnu
-              version.xml
-~~~~
+```bash
+    impact
+        1.0
+            i686-pc-linux-gnu
+                impact_1.0_i686-pc-linux-gnu
+                version.xml
+            x86_64-pc-linux-gnu
+                impact_1.0_x86_64-pc-linux-gnu
+                version.xml
+```
 
 A list of compatible architectures can be found
 [here](http://boinc.berkeley.edu/trac/wiki/BoincPlatforms).
