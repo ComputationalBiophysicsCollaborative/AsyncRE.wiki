@@ -50,8 +50,7 @@ However, you may find you are missing packages during `_autosetup` and `configur
 
     openssl libssl-dev libcurl4-openssl-dev
     mysql-server libmysql++-dev libmysqld-dev php5-mysql python-mysqldb
-    freeglut3-dev (although we didn’t need graphics, so this could be
-incomplete)
+    freeglut3-dev (although we didn’t need graphics, so this could be incomplete)
 
 Once you get through `_autosetup` and `configure –disable-client –disable-manager`, don’t forget to `make`.
 
@@ -130,3 +129,211 @@ This is especially important if you have `git pull`ed after having run `make` pr
 This should hopefully compile successfully and concludes the setup of the source code.
 
 # Basic Project Initialization
+
+## Ubuntu project setup
+
+This setup parallels much of what is available at the [Debian BOINC guide](https://wiki.debian.org/BOINC/ServerGuide/Initialisation). For the Debian/Ubuntu project setup, we put all of the project-specific variables in the file ` /.boinc.config`
+
+    dbname=boinctest
+    dbuser=boincadm
+    dbpasswd=boincadmpw
+    dbhost=localhost
+    hosturl=http://a.b.c.d
+    projectname=boinctest
+    projectnicename="BoincTestProject@Home"
+    installroot=/home/boincadm/projects
+
+and sourced them
+
+  source .boinc.config
+
+Then create the `$installroot` dir and change it’s ownership.
+
+  sudo mkdir -p \$installroot \&\& sudo chown boincadm:www-data \$installroot
+
+To setup the mysql database, we just paste this line into the terminal.
+
+    cat <<EOMYSQL | mysql -u root -p;
+    DROP DATABASE IF EXISTS \$dbname;
+    CREATE USER '\$dbuser'@'localhost' IDENTIFIED BY '\$dbpasswd';
+    GRANT ALL PRIVILEGES ON \$dbname.* TO '\$dbuser'@'localhost';
+    EOMYSQL
+    fi
+
+If you didn’t set up a root password for your build (which you need to open mysql as root), you can do
+
+    sudo mysqladmin password
+
+to set one.
+
+If you are using the `boinc-server-maker` package, this part is tough because the package is broken in some ways as of September 2014. Read more below or skip if building from source.
+
+#### Using boinc-server-maker package
+
+I had a hard time getting this to work; the hardest part was getting `make_project` to find `boinc_config_path.py`. I tried symlinking, creating a `__init__.py` file. Try the following:
+
+    sudo ln -s /usr/share/python-support/boinc-server/Boinc/\
+    boinc_path_config.py /usr/share/pyshared/Boinc/boinc_path_config.py
+
+    PYTHONPATH=$PYTHONPATH:/usr/share/pyshared/Boinc/ \
+    /usr/share/boinc-server/tools/make\_project \
+    --url_base "$hosturl" \
+    --db_name "$dbname" \
+    --db_user "$dbuser" \
+    --db_passwd "$dbpasswd" \
+    --drop_db_first  \
+    --project_root "$installroot"/"$projectname" \
+    --srcdir /usr/share/boinc-server/ \
+    "$projectname" "$projectnicename"
+
+If that doesn’t work, try adding
+
+    PYTHONPATH=$PYTHONPATH:/usr/share/python-support/boinc-server/Boinc/
+
+and retrying the above `make_project` command.
+
+#### Installing from source
+
+If installing from source, from the `/home/boincadm/`
+
+    sudo ./boinc/tools/make_project \
+      --url_base "$hosturl" \
+      --db_name "$dbname" \
+      --db_user "$dbuser" \
+      --db_passwd "$dbpasswd" \
+      --drop_db_first \
+      --db_host "$dbhost" \
+      --project_root "$installroot"/"$projectname" \
+      --srcdir "/home/boincadm/boinc" \
+      "$projectname" "$projectnicename"
+
+Your project should now be ready to go. Proceed to app development.
+
+### openSUSE Project Setup
+
+To begin the project initialization, we first made the user `boincadm` and the group `boinc`. The `boinc` group has the members `boincadm` and `wwwrun` (the user that runs `apache` on openSUSE). We set the
+`umask 0002` globally for all users in `/etc/bash.bashrc.local`, but it may be better to do this for only the two users `boincadm` and `wwwrun` instead. `umask 0007` may be better in this case to prevent world
+readability.
+
+The `make_project` script has its own annoyances, specifically that it insists on creating the database for the project; this requires the database user for the project, `boincadm`, to have blanket `CREATE`
+privileges (and blanket `DROP` privileges are recommended). These should be dropped immediately after the project is created. We have written the dev mailinglist asking for `make_project` to accept an existing
+database, which may simplify things for database/server administrators.
+
+We ran the following `mysql` commands:
+
+    mysql -u root -p
+    >CREATE USER 'boincadm'@'localhost' IDENTIFIED BY 'the_password';
+    >GRANT SELECT,INSERT,UPDATE,DELETE,CREATE,DROP,REFERENCES,INDEX,
+     ALTER,CREATE TEMPORARY TABLES,LOCK TABLES ON `boinc_project`.*
+     TO 'boincadm'@'localhost';
+    >GRANT CREATE,DROP ON *.* TO 'boincadm'@'localhost';
+    >quit;
+
+where `the_password` and `boinc_project` were specified for our specific project.
+
+Then we ran `make_project` with the required database options specified in the command (as user `boincadm` to ensure all files/directories had proper permissions):
+
+    su boincadm
+    ./make_project
+      --url_base "hosturl" \
+      --db_name "dbname" \
+      --db_user "dbuser" \
+      --db_passwd "dbpasswd" \
+      --drop_db_first  \
+      --project_root "installroot"/"projectname" \
+      --srcdir /usr/local/src/boinc/ \
+       "projectname" "projectnicename"
+    mysql -u root -p
+    >REVOKE CREATE,DROP ON *.* FROM 'boincadm'@'localhost';
+    >quit;
+
+Notice that the `make_project` script was run as the `boincadm` user. This was to ensure the proper ownership on everything created by `make_work`. The permissions on these files and directories were very
+liberal (likely due to the `umask 0002`). The only thing we did was remove world read/execute from the project folder. Notably, we did not move the `keys` subdirectory off-site, though if we open the project up to the public, we likely will.
+
+Lastly, openSUSE 13.1 ships with `apache 2.4`, which uses a new `mod_authz_host` module. However, the version on our server comes with the `access_compat` module compiled in. Basically, the old “Order
+allow,deny” and “Allow from all” style directives are deprecated in `apache 2.4`, but supported by the built-in but no-way-to-disable `access_compat` module. So, older configurations continue to work. But,
+the recommendation of changing those lines to “Require all granted” fails because there were earlier definitions for a blanket “Deny from all” applied to the root of the filesystem. The documentation for the interaction of `access_compat` and `mod_authz_host` is scarce. As a result, we left the two lines allowing access, and added the “Require all granted” line as suggested. The latter is not necessary, but is there as a reminder that the new syntax is supported.
+
+A caveat to the configuration using `.htpasswd` is that one can not use php as cgi with `suexec` because http authentication is not supported with that setup. That would have allowed the web php and cgi to run as `boincadm` directly, removing any need to change any `umask`, and removing the need for `wwwrun` to be in any group.
+
+This requires `apache` to run php itself with `mod_php5`. We did not change the `php.ini` file for this project.
+
+### Finishing Touches
+
+Move to the install directory:
+
+    cd "$installroot"/"$projectname"
+
+#### Directory Permissions
+
+Then you may need to do the following (I found I didn’t need sudo since boincadm was the owner...)
+
+    sudo chown boincadm:boincadm  -R .
+    sudo chmod g+w -R .
+    sudo chmod 02770 -R upload html/cache html/inc html/languages \
+      html/languages/compiled html/user_profile
+    hostname=`hostname`
+    sudo chgrp -R www-data log_"$hostname" upload
+
+    sudo chmod o+x html/inc && sudo chmod -R o+r html/inc
+    sudo chmod o+x html/languages/ html/languages/compiled
+
+#### Set up a cron job
+
+Set a cronjob to start the boinc server daemons (substitute Vim for your favorite editor)
+
+    sudo EDITOR=vim crontab -e
+    */5 * * * * \$INSTALLROOT/PROJECTNAME/bin/start --cron
+
+#### Web Admin site
+
+Make the `PROJECTNAME_ops` site password protected with whatever username/password you like
+
+    sudo htpasswd -c html/ops/.htpasswd USERNAME
+
+On some systems, you may have to use `htpasswd2` which I think requires the full path to the `.htpasswd` file:
+
+    sudo htpasswd2 -c ~/projects/PROJECTNAME/html/ops/.htpasswd USERNAME
+
+#### Configure Apache
+
+Config apache2 to host the site and make sure the appropriate mods are installed
+
+    sudo cp ${projectname}.httpd.conf  /etc/apache2/sites-available/
+    sudo a2ensite ${projectname}.httpd.conf
+    sudo service apache2 reload
+    sudo a2enmod cgi
+    sudo a2enmod php5
+    sudo service apache2 restart
+
+#### Fix bugs
+
+Lastly, in your config.xml file, under `<config>`, add the following to fix a bug in the status website
+
+    <uldl_pid>/var/run/apache2.pid</uldl_pid>
+
+On openSUSE, the pid is
+
+    <uldl_pid>/var/run/httpd.pid</uldl_pid>
+
+### Install Virtualenv (optional)
+
+If you need to install virtualenv and do not have or want to use sudo, follow these instructions.
+
+    curl -O https://pypi.python.org/packages/source/v/virtualenv/virtualenv-1.11.tar.gz
+    tar -xzf virtualenv-1.11.tar.gz
+    cd virtualenv-1.11
+    python virtualenv.py venv
+
+Edit your `.bashrc` file to include something like
+
+    source ~/virtualenv-1.11/venv/bin/activate
+
+#### VirtualBox considerations
+
+If running in a virtualbox, make sure you port-forward port 80 to the guest port 80. The easiest way to do this is to run virtualbox as root. Apparently there are some other ways to route host:80 to host:8080 to guest:80 using iptables but I could'’t get it to work. Alternatively, you could just port-forward port 8080 and access your site at <http://hosturl:8080/PROJECTNAME>.
+
+To do forward ports in virtualbox, select the virtual server and open up `Settings` $\rightarrow$ `Network` $\rightarrow$ `Advanced (under NAT)` $\rightarrow$ `Port Forward`. 
+
+Additionally, we found that virtualized servers became unstable when running for long periods of time with frequent communication to clients when using the NAT network settings. The solution was to obtain a
+separate IP address for the virtual server and using bridged networking. 
