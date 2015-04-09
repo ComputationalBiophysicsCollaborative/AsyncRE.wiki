@@ -310,11 +310,15 @@ Config apache2 to host the site and make sure the appropriate mods are installed
 
 Lastly, in your config.xml file, under `<config>`, add the following to fix a bug in the status website
 
+~~~~ {.xml language="XML"}
     <uldl_pid>/var/run/apache2.pid</uldl_pid>
+~~~~
 
 On openSUSE, the pid is
 
+~~~~ {.xml language="XML"}
     <uldl_pid>/var/run/httpd.pid</uldl_pid>
+~~~~
 
 #### 3.3.6 Install Virtualenv (optional)
 
