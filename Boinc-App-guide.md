@@ -1,10 +1,10 @@
-# 1. Project Initialization and App Deployment
+# 4.1 Project Initialization and App Deployment
 
-## 1.1 Project Setup
+## 4.1.1 Project Setup
 
 Inside your project directory, which from here on out we will call `$PROJECTHOME`, do the following.
 
-### 1.1.1 Application Setup
+### 4.1.1.1 Application Setup
 
 Under the apps directory, create a directory structure for you application of the form
 
@@ -181,15 +181,15 @@ If there are any problems with the filenames and version references of one of yo
 
 Note: at this point, if everything goes well, it’s pretty strong confirmation that your install was successful. I’ve had problems running `update_versions` when I’ve had broken php-mysql interactions, etc.
 
-## 2. App Deployment
+## 4.2 App Deployment
 
 Now that you have the basic infrastructure down, you can begin creating workunits.
 
-### 2.1 Aside on the Upload/Download directories
+### 4.2.1 Aside on the Upload/Download directories
 
 You may notice that any files Boinc places in the upload and download directories gets places in seemingly randomly named subdirectories. This is because the two directories use hierarchical directory structures with 1024 subdirectories in each parent directory. Essentially, this is because if you have a flat directory structure then over time, when you accumulate hundreds of thousands to hundreds of millions of files, finding the correct files to associate with workunits may be taxing on the server. So instead, each directory has a maximum of 1024 items in it, and a simple 2-level hierarchical directory can accommodate 1,000,000+ files. Each file is hashed with md5, and the hash determines which directory it is placed in.
 
-### 2.2 Work Unit Generation
+### 4.2.2 Work Unit Generation
 
 This becomes very application specific, but essentially the routine is as follows. First create workunit templates. You need an input and output template in the `$PROJECTHOME/templates` directory. The input template should look something like
 
@@ -282,7 +282,7 @@ and your output template should look like
 
 Then stage all necessary input files. Then call the `create_work` script.
 
-### 2.3 Job Validation
+### 4.2.3 Job Validation
 
 Once results are computed for workunits, the clients transmit the results into the `$PROJECTHOME/upload/` directory. There they will wait until there are validated (validation-state changes from 0 to 1), assimilated (assimilated-state changes from 0 to 1), and ultimately deleted.
 
@@ -298,11 +298,11 @@ To incorporate a validator into your workflow (we will use the `sample_trivial_v
 
 The `-d 3` sets the debug level where 1 is the lowest and 4 is the highest.
 
-### 2.4 Result Assimilation
+### 4.2.4 Result Assimilation
 
 Once results have been validated, they must then be assimilated, which means the results are taken from the `upload/` directory and ”something” is done with them. What that something is depends on your application. For example, it could be that your
 
-### 2.5 Custom Daemons
+### 4.2.5 Custom Daemons
 
 For our purposes, we found it convenient to make new versions of several included BOINC scripts, such as `create_work` and `stage_file`, as well as creating our own assimilators and validators. Scripts that are
 written in php, bash, or python can be edited directly, but the c/c++ files can be found recompiled in the BOINC source directory (which we had installed at `$BOINCSRC=/usr/local/source/boinc/`).
@@ -326,14 +326,14 @@ Assimilators, transitioners, and schedulers should be placed or linked in `$BOIN
 
 Then use `make` to compile your new script.
 
-## 3. Client Setup
+## 4.3. Client Setup
 
 
 We have installed the BOINC client software on several hundred Windows 7 PCs and several dozen computers running different operating systems (Windows XP, Vista, Ubuntu/Debian, Arch Linux, CentOS, etc.). Clients
 can be configured individually using the BOINC Manager or `boinccmd` utility on each machine or can be configured in groups using the web interface found at <http://hostname/projectname/> by attaching each
 machine to the same user account. It’s important to note that the local settings override the web-based settings, so be cautious mixing the two methods of administration.
 
-### 3.1 Recommended Client settings
+### 4.3.1 Recommended Client settings
 
 We have found through trial and error several client settings that maximize the number of successful results returned. The most important settings are listed below:
 
@@ -348,7 +348,7 @@ This goes hand in hand with the previous setting.
 Most of the other settings can be set to suite the particular use case of the client machines. We have two distinct sets of machines which operate on completely different configurations. One set run only at
 night, are not installed as a Windows service, and are not configured to be interrupted by non-BOINC usage. The other set can in principle run at all times, but are configured to suspend work while the computer is in use and will only resume work 2 minutes after the machines’ default logout time after a continuous stretch of inactivity. BOINC is quite versatile and we have found success running MD in both of these configurations.
 
-### 3.1 Windows client setup through installation script
+### 4.3.1 Windows client setup through installation script
 
 We setup a custom batch script that would install the BOINC client software silently on Windows as a service. The script copied several files to the default locations on the Windows system, added/deleted some things from the Windows registry, and installed the BOINC client software. Below are the files either required for or copied during the installation process:
 
@@ -447,11 +447,11 @@ ENDLOCAL
 
 The registry key editing is so that there is no discernible trace of BOINC running during use by normal (non-administrator) users. The user account promotion is to circumvent a bug present in earlier versions of the BOINC wrappers. This has since been fixed and can be disregarded if using wrapper version 26011 or greater, or if you are running a native BOINC app.
 
-## 4. Troubleshooting
+## 4.4 Troubleshooting
 
 Below are errors we have run into in the process of setting up our workflow using BOINC and the solutions we have used to correct them.
 
-### 4.1 _EXIT\_CHILD\_FAILED (195)_
+### 4.4.1 _EXIT\_CHILD\_FAILED (195)_
 
 For a time, this was a very common error and the most difficult to solve. This can occur for several reasons:
 
@@ -463,13 +463,13 @@ For a time, this was a very common error and the most difficult to solve. This c
     and return this error. Investigate any reason that would cause your
     application to restart many times in succession.
 
-### 4.2 _ERR\_RESULT\_START (-185)_
+### 4.4.2 _ERR\_RESULT\_START (-185)_
 
 Check that the client can write to the `BOINC_DATA_DIR/slots/*` if it was installed with the default install paths.
 
 During trouble shooting, we would run boinc-client as `boinc-client –exit_after_finish` to look at error files and such before they were deleted. Often, this would cause the `slots` subdirectories to
 be owned by another user (like root) instead of boinc. You can just `rm` or `chown` them.
 
-### 4.3 _EXIT\_TIME\_LIMIT\_EXCEEDED (197)_
+### 4.4.3 _EXIT\_TIME\_LIMIT\_EXCEEDED (197)_
 
 Ensure that the supplied estimate and bound for the computation's FLOPs are appropriate for the computation. We have found that setting the FLOPs bound to be a factor of 10 greater than the estimate to be a good protocol.
