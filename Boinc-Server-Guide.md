@@ -102,7 +102,7 @@ do it for the server only, so run
     ./configure --disable-client --disable-manager
 ```
 
-This will most likely complain about missing libraries or headers. Although most packages appear as stated on the Boinc website, some packages do not provide all of the necessary libraries. To find what was missing, we ran the above `configure` command and looked for errors in the log which mentioned what library or header file was missing. We then searched `yast` for the file name (without extension), and made sure that the scope of the search included the “Provides” list. This almost always resulted in a match with some `*-devel` package which would satisfy `configure` after installation.
+This will most likely complain about missing libraries or headers. Although most packages appear as stated on the Boinc website, some packages do not provide all of the necessary libraries. To find what was missing, we ran the above `configure` command and looked for errors in the log which mentioned what library or header file was missing. We then searched `yast` for the file name (without extension), and made sure that the scope of the search included the "Provides" list. This almost always resulted in a match with some `*-devel` package which would satisfy `configure` after installation.
 
 Below is a list of notable libraries that were not easily installed:
 
@@ -297,9 +297,9 @@ Then we ran `make_project` with the required database options specified in the c
 Notice that the `make_project` script was run as the `boincadm` user. This was to ensure the proper ownership on everything created by `make_work`. The permissions on these files and directories were very
 liberal (likely due to the `umask 0002`). The only thing we did was remove world read/execute from the project folder. Notably, we did not move the `keys` subdirectory off-site, though if we open the project up to the public, we likely will.
 
-Lastly, openSUSE 13.1 ships with `apache 2.4`, which uses a new `mod_authz_host` module. However, the version on our server comes with the `access_compat` module compiled in. Basically, the old “Order
-allow,deny” and “Allow from all” style directives are deprecated in `apache 2.4`, but supported by the built-in but no-way-to-disable `access_compat` module. So, older configurations continue to work. But,
-the recommendation of changing those lines to “Require all granted” fails because there were earlier definitions for a blanket “Deny from all” applied to the root of the filesystem. The documentation for the interaction of `access_compat` and `mod_authz_host` is scarce. As a result, we left the two lines allowing access, and added the “Require all granted” line as suggested. The latter is not necessary, but is there as a reminder that the new syntax is supported.
+Lastly, openSUSE 13.1 ships with `apache 2.4`, which uses a new `mod_authz_host` module. However, the version on our server comes with the `access_compat` module compiled in. Basically, the old "Order
+allow,deny" and "Allow from all" style directives are deprecated in `apache 2.4`, but supported by the built-in but no-way-to-disable `access_compat` module. So, older configurations continue to work. But,
+the recommendation of changing those lines to "Require all granted" fails because there were earlier definitions for a blanket "Deny from all" applied to the root of the filesystem. The documentation for the interaction of `access_compat` and `mod_authz_host` is scarce. As a result, we left the two lines allowing access, and added the "Require all granted" line as suggested. The latter is not necessary, but is there as a reminder that the new syntax is supported.
 
 A caveat to the configuration using `.htpasswd` is that one can not use php as cgi with `suexec` because http authentication is not supported with that setup. That would have allowed the web php and cgi to run as `boincadm` directly, removing any need to change any `umask`, and removing the need for `wwwrun` to be in any group.
 
