@@ -1,4 +1,4 @@
-[[Table of Contents|Home]]
+[[**Table of Contents**|Home]]
 
 1. [[AsyncRE manual|AsyncRE-manual]]
 2. [[AsyncRE developer's guide|Developers-guide]]
