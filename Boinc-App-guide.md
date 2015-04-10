@@ -30,27 +30,17 @@ For example:
                 version.xml
 ```
 
-A list of compatible architectures can be found
-[here](http://boinc.berkeley.edu/trac/wiki/BoincPlatforms).
+A list of compatible architectures can be found [here](http://boinc.berkeley.edu/trac/wiki/BoincPlatforms).
 
-For our application, we used the Boinc wrapper instead of rewriting our
-application to use the Boinc API. You can find the wrapper executables
-for different architectures on the [BOINC website
-here](http://boinc.berkeley.edu/trac/wiki/WrapperApp). Download the
-appropriate wrapper and place it in the appropriate leaf directory for
-that architecture. For the wrapper to work with your application, you
-need to supply it with a `job.xml` file. We have named our job files in
-the following way:
+For our application, we used the Boinc wrapper instead of rewriting our application to use the Boinc API. You can find the wrapper executables for different architectures on the [BOINC website here](http://boinc.berkeley.edu/trac/wiki/WrapperApp). Download the appropriate wrapper and place it in the appropriate leaf directory for that architecture. For the wrapper to work with your application, you need to supply it with a `job.xml` file. We have named our job files in the following way:
 
-~~~~ {.bash language="bash"}
-  appname_job_version.xml
-~~~~
+```bash
+    appname_job_version.xml
+```
 
-Inside the `job.xml` file, you need to add a job description. The
-following works for us (though the filenames are specific to our app;
-rename however you require).
+Inside the `job.xml` file, you need to add a job description. The following works for us (though the filenames are specific to our app; rename however you require).
 
-~~~~ {.xml language="XML"}
+```xml
   <job_desc>
       <task>
           <application>appname</application>
@@ -60,16 +50,13 @@ rename however you require).
           <append_cmdline_args/>
       </task>
   </job_desc>
-~~~~
+```
 
-Note that the `job.xml` file does not have an architecture specific
-information in it’s filename or contents. This makes it pretty easy to
-copy from one architecture subdirectory to another.
+Note that the `job.xml` file does not have an architecture specific information in it's filename or contents. This makes it pretty easy to copy from one architecture subdirectory to another.
 
-Inside the version.xml file of each architecture subdirectory, add
-something like
+Inside the version.xml file of each architecture subdirectory, add something like
 
-~~~~ {.xml language="XML"}
+```xml
   <version>
      <file>
         <physical_name>wrapper_26006x_windowsx_x86x_64.exe</physicalx_name>
@@ -84,14 +71,11 @@ something like
         <logical_name>job.xml</logical_name>
      </file>
   </version>
-~~~~
+```
 
-Rinse and repeat for each architecture subdirectory, for each version,
-for each app.
+Rinse and repeat for each architecture subdirectory, for each version, for each app. The resulting directory structure should look like this example:
 
-The resulting directory structure should look like this example:
-
-~~~~ {.bash language="bash"}
+```bash
   apps/impact/1.20
   |-- windows_intelx86
   |   |-- impact_1.20_windows_intelx86.exe
@@ -108,13 +92,11 @@ The resulting directory structure should look like this example:
       |-- impact_job_1.20_x86_64-pc-linux-gnu.xml
       |-- version.xml
       `-- wrapper_26011_x86_64-pc-linux-gnu
-~~~~
+```
 
-Lastly, in the project root directory, edit the project.xml file to add
-your app information to it. You may also want to remove all the
-architectures listed that you do not plan to support.
+Lastly, in the project root directory, edit the project.xml file to add your app information to it. You may also want to remove all the architectures listed that you do not plan to support.
 
-~~~~ {.xml language="XML"}
+```xml
   <boinc>
    <app>
     <name>appname</name>
@@ -129,41 +111,35 @@ architectures listed that you do not plan to support.
     <user_friendly_name>Linux/amd64 64bit</user_friendly_name>
    </platform>
   </boinc>
-~~~~
+```
 
 Inform you database of the new application and its supported platforms
 using the `bin/xadd` script.
 
-~~~~ {.bash language="bash"}
-  \$PROJECTHOME/bin/xadd
-~~~~
+```bash
+    \$PROJECTHOME/bin/xadd
+```
 
-You can verify that everything needed has been added by running the
-`bin/xadd` script again, which should display something like:
+You can verify that everything needed has been added by running the `bin/xadd` script again, which should display something like:
 
-~~~~ {language="html"}
+```bash
   Processing <Platform#None windows_intelx86> ...
     Skipped existing <Platform#None windows_intelx86>
   Processing <Platform#None windows_x86_64> ...
     Skipped existing <Platform#None windows_x86_64>
   Processing <Platform#None x86_64-pc-linux-gnu> ...
     Skipped existing <Platform#None x86_64-pc-linux-gnu>
-~~~~
+```
 
-Once you are satisfied that the appropriate files are located in each
-app subdirectory, you can try to inform your database of the application
-files. I recommend you double check you have everything right for the
-first time (because if you don’t, you either have to make a new version
-for your app, or worse, edit the database manually to remove your app).
-Once satisfied,
+Once you are satisfied that the appropriate files are located in each app subdirectory, you can try to inform your database of the application files. I recommend you double check you have everything right for the first time (because if you don’t, you either have to make a new version for your app, or worse, edit the database manually to remove your app). Once satisfied,
 
-~~~~ {.bash language="bash"}
-  $PROJECTHOME/bin/update_versions
-~~~~
+```bash
+    $PROJECTHOME/bin/update_versions
+```
 
 the output of which typically looks like:
 
-~~~~ {.bash language="bash"}
+```bash
   Found app version directory for: impact 1.0 windows_intelx86
       Continue (y/n)? y
   cp apps/impact/1.0/windows_intelx86/impact_job_1.0.xml ...
@@ -199,47 +175,25 @@ the output of which typically looks like:
           API version: 7.2.2
       Do you want to add this app version (y/n)? y
       App version added successfully; ID=3
-~~~~
+```
 
-If there are any problems with the filenames and version references of
-one of your app architectures, this script should detect that and the
-defective architecture/version will not be added to the database.
+If there are any problems with the filenames and version references of one of your app architectures, this script should detect that and the defective architecture/version will not be added to the database.
 
-Note: at this point, if everything goes well, it’s pretty strong
-confirmation that your install was successful. I’ve had problems running
-`update_versions` when I’ve had broken php-mysql interactions, etc.
+Note: at this point, if everything goes well, it’s pretty strong confirmation that your install was successful. I’ve had problems running `update_versions` when I’ve had broken php-mysql interactions, etc.
 
-App Deployment
---------------
+## 2. App Deployment
 
-Now that you have the basic infrastructure down, you can begin creating
-workunits.
+Now that you have the basic infrastructure down, you can begin creating workunits.
 
-### Aside on the Upload/Download directories
+### 2.1 Aside on the Upload/Download directories
 
-You may notice that any files Boinc places in the upload and download
-directories gets places in seemingly randomly named subdirectories. This
-is because the two directories use hierarchical directory structures
-with 1024 subdirectories in each parent directory. Essentially, this is
-because if you have a flat directory structure then over time, when you
-accumulate hundreds of thousands to hundreds of millions of files,
-finding the correct files to associate with workunits may be taxing on
-the server. So instead, each directory has a maximum of 1024 items in
-it, and a simple 2-level hierarchical directory can accommodate
-1,000,000+ files. Each file is hashed with md5, and the hash determines
-which directory it is placed in.
+You may notice that any files Boinc places in the upload and download directories gets places in seemingly randomly named subdirectories. This is because the two directories use hierarchical directory structures with 1024 subdirectories in each parent directory. Essentially, this is because if you have a flat directory structure then over time, when you accumulate hundreds of thousands to hundreds of millions of files, finding the correct files to associate with workunits may be taxing on the server. So instead, each directory has a maximum of 1024 items in it, and a simple 2-level hierarchical directory can accommodate 1,000,000+ files. Each file is hashed with md5, and the hash determines which directory it is placed in.
 
-### Work Unit Generation
+### 2.2 Work Unit Generation
 
-This becomes very application specific, but essentially the routine is
-as follows.
+This becomes very application specific, but essentially the routine is as follows. First create workunit templates. You need an input and output template in the `$PROJECTHOME/templates` directory. The input template should look something like
 
-First create workunit templates. You need an input and output template
-in the\
-`$PROJECTHOME/templates` directory. The input template should look
-something like
-
-~~~~ {.xml language="XML"}
+```xml
   <input_template>
     <file_info>
       <number>0</number>
@@ -289,11 +243,11 @@ something like
       <command_line>FILES/OPTIONS NEEDED FOR APP</command_line>
     </workunit>
   </input_template>
-~~~~
+```
 
 and your output template should look like
 
-~~~~ {.xml language="XML"}
+```xml
   <output_template>
     <file_info>
       <name><OUTFILE_0/></name>
@@ -324,62 +278,38 @@ and your output template should look like
       ...
     </result>
   </output\_template>
-~~~~
+```
 
-Then stage all necessary input files. Then call the `create_work`
-script.
+Then stage all necessary input files. Then call the `create_work` script.
 
-### Job Validation
+### 2.3 Job Validation
 
-Once results are computed for workunits, the clients transmit the
-results into the `$PROJECTHOME/upload/` directory. There they will wait
-until there are validated (validation-state changes from 0 to 1),
-assimilated (assimilated-state changes from 0 to 1), and ultimately
-deleted.
+Once results are computed for workunits, the clients transmit the results into the `$PROJECTHOME/upload/` directory. There they will wait until there are validated (validation-state changes from 0 to 1), assimilated (assimilated-state changes from 0 to 1), and ultimately deleted.
 
-The role of validators is to ensure that your results are not malformed.
-However, what that means varies from application to application. For our
-application, we mostly just use the validator to make sure the workunit
-returned ”something”. All other validation occurs during assimilation.
+The role of validators is to ensure that your results are not malformed. However, what that means varies from application to application. For our application, we mostly just use the validator to make sure the workunit returned ”something”. All other validation occurs during assimilation.
 
-To incorporate a validator into your workflow (we will use the
-`sample_trivial_validator` in the example below, although we actually
-use it to just validate any result that exists), open your `config.xml`
-file and towards the bottom between the `<daemons> </daemons>` tags, add
+To incorporate a validator into your workflow (we will use the `sample_trivial_validator` in the example below, although we actually use it to just validate any result that exists), open your `config.xml` file and towards the bottom between the `<daemons> </daemons>` tags, add
 
-~~~~ {.xml language="XML"}
+```xml
   <daemon>
     <cmd>sample_trivial_validator -app APPNAME -d 3 </cmd>
   </daemon>
-~~~~
+```
 
-The `-d 3` sets the debug level where 1 is the lowest and 4 is the
-highest.
+The `-d 3` sets the debug level where 1 is the lowest and 4 is the highest.
 
-### Result Assimilation
+### 2.4 Result Assimilation
 
-Once results have been validated, they must then be assimilated, which
-means the results are taken from the `upload/` directory and ”something”
-is done with them. What that something is depends on your application.
-For example, it could be that your
+Once results have been validated, they must then be assimilated, which means the results are taken from the `upload/` directory and ”something” is done with them. What that something is depends on your application. For example, it could be that your
 
-### Custom Daemons
+### 2.5 Custom Daemons
 
-For our purposes, we found it convenient to make new versions of several
-included BOINC scripts, such as `create_work` and `stage_file`, as well
-as creating our own assimilators and validators. Scripts that are
-written in php, bash, or python can be edited directly, but the c/c++
-files can be found recompiled in the BOINC source directory (which we
-had installed at `$BOINCSRC=/usr/local/source/boinc/`.
+For our purposes, we found it convenient to make new versions of several included BOINC scripts, such as `create_work` and `stage_file`, as well as creating our own assimilators and validators. Scripts that are
+written in php, bash, or python can be edited directly, but the c/c++ files can be found recompiled in the BOINC source directory (which we had installed at `$BOINCSRC=/usr/local/source/boinc/`).
 
-Assimilators, transitioners, and schedulers should be placed or linked
-in `$BOINCSRC/sched`. Then in `$BOINCSRC/sched/Makefile.am`, you will
-need to make appropriate changes to incorporate your file. All new
-scripts should have their names added under `schedshare_PROGRAMS`. Then,
-depending on the type of script, you should add one set of the following
-pairs of lines:
+Assimilators, transitioners, and schedulers should be placed or linked in `$BOINCSRC/sched`. Then in `$BOINCSRC/sched/Makefile.am`, you will need to make appropriate changes to incorporate your file. All new scripts should have their names added under `schedshare_PROGRAMS`. Then, depending on the type of script, you should add one set of the following pairs of lines:
 
-~~~~ {.bash language="bash"}
+```bash
   new_assimilator_SOURCES = $(ASSIMILATOR_SOURCES) \
     new_assimilator.cpp
   new_assimilator_LDADD = $(SERVERLIBS)
@@ -392,68 +322,37 @@ pairs of lines:
   new_work_generator_LDADD = $(SERVERLIBS)
 
   ...
-~~~~
+```
 
 Then use `make` to compile your new script.
 
-Client Setup
-------------
+## 3. Client Setup
 
-We have installed the BOINC client software on several hundred Windows 7
-PCs and several dozen computers running different operating systems
-(Windows XP, Vista, Ubuntu/Debian, Arch Linux, CentOS, etc.). Clients
-can be configured individually using the BOINC Manager or `boinccmd`
-utility on each machine or can be configured in groups using the web
-interface found at <http://hostname/projectname/> by attaching each
-machine to the same user account. It’s important to note that the local
-settings override the web-based settings, so be cautious mixing the two
-methods of administration.
 
-### Recommended Client settings
+We have installed the BOINC client software on several hundred Windows 7 PCs and several dozen computers running different operating systems (Windows XP, Vista, Ubuntu/Debian, Arch Linux, CentOS, etc.). Clients
+can be configured individually using the BOINC Manager or `boinccmd` utility on each machine or can be configured in groups using the web interface found at <http://hostname/projectname/> by attaching each
+machine to the same user account. It’s important to note that the local settings override the web-based settings, so be cautious mixing the two methods of administration.
 
-We have found through trial and error several client settings that
-maximize the number of successful results returned. The most important
-settings are listed below:
+### 3.1 Recommended Client settings
 
-When using the BOINC wrappers, there is some overhead required by the
-wrapper. We found that leaving 1(2) CPU(s) free on 4(8) core machines
-left enough resources available for wrapper overhead and system
-processes.
+We have found through trial and error several client settings that maximize the number of successful results returned. The most important settings are listed below:
 
-When this option is set to a value below 100%, it shoots for an average
-of $X$% of CPU time over the length of the computation. This results in
-the CPU cycling between periods of 100% usage and 0% usage which average
-to $X$%. Might as well use one less CPU and 100% usage of the remaining
-CPUs.
+When using the BOINC wrappers, there is some overhead required by the wrapper. We found that leaving 1(2) CPU(s) free on 4(8) core machines left enough resources available for wrapper overhead and system processes.
 
-For running MD, this encourages jobs to be distributed by the server
-only when a CPU is availabe, and encourages the clients to return jobs
-immediately instead of bundling several completed jobs together before
-uploading back to the server.
+When this option is set to a value below 100%, it shoots for an average of `X%` of CPU time over the length of the computation. This results in the CPU cycling between periods of 100% usage and 0% usage which average to `X%`. Might as well use one less CPU and 100% usage of the remaining CPUs.
+
+For running MD, this encourages jobs to be distributed by the server only when a CPU is available, and encourages the clients to return jobs immediately instead of bundling several completed jobs together before uploading back to the server.
 
 This goes hand in hand with the previous setting.
 
-Most of the other settings can be set to suite the particular use case
-of the client machines. We have two distinct sets of machines which
-operate on completely different configurations. One set run only at
-night, are not installed as a Windows service, and are not configured to
-be interrupted by non-BOINC usage. The other set can in principle run at
-all times, but are configured to suspend work while the computer is in
-use and will only resume work 2 minutes after the machines’ default
-logout time after a continuous stretch of inactivity. BOINC is quite
-versatile and we have found success running MD in both of these
-configurations.
+Most of the other settings can be set to suite the particular use case of the client machines. We have two distinct sets of machines which operate on completely different configurations. One set run only at
+night, are not installed as a Windows service, and are not configured to be interrupted by non-BOINC usage. The other set can in principle run at all times, but are configured to suspend work while the computer is in use and will only resume work 2 minutes after the machines’ default logout time after a continuous stretch of inactivity. BOINC is quite versatile and we have found success running MD in both of these configurations.
 
-### Windows client setup through installation script
+### 3.1 Windows client setup through installation script
 
-We setup a custom batch script that would install the BOINC client
-software silently on Windows as a service. The script copied several
-files to the default locations on the Windows system, added/deleted some
-things from the Windows registry, and installed the BOINC client
-software. Below are the files either required for or copied during the
-installation process:
+We setup a custom batch script that would install the BOINC client software silently on Windows as a service. The script copied several files to the default locations on the Windows system, added/deleted some things from the Windows registry, and installed the BOINC client software. Below are the files either required for or copied during the installation process:
 
-~~~~ {.bash language="bash"}
+```bash
   silent_install
   |-- account_SERVER_IP_boincimpact.xml
   |-- boinc_7.2.42_windows_x86_64.exe
@@ -462,11 +361,11 @@ installation process:
   |-- README.txt
   |-- remote_hosts.cfg
   `-- silent_install.bat
-~~~~
+```
 
 Below is the batch script used for Windows installation:
 
-~~~~ {.bash language="bash"}
+```basic
 @ECHO OFF
 SETLOCAL
 SET rst=no
@@ -544,58 +443,33 @@ IF %rst%==yes (
 
 :end
 ENDLOCAL
-~~~~
+```
 
-The registry key editing is so that there is no discernable trace of
-BOINC running during use by normal (non-administrator) users. The user
-account promotion is to circumvent a bug present in earlier versions of
-the BOINC wrappers. This has since been fixed and can be disregarded if
-using wrapper version 26011 or greater, or if you are running a native
-BOINC app.
+The registry key editing is so that there is no discernible trace of BOINC running during use by normal (non-administrator) users. The user account promotion is to circumvent a bug present in earlier versions of the BOINC wrappers. This has since been fixed and can be disregarded if using wrapper version 26011 or greater, or if you are running a native BOINC app.
 
-Trouble Shooting
-----------------
+## 4. Troubleshooting
 
-Below are erros we have run into in the process of setting up our
-workflow using BOINC and the solutions we have used to correct them.
+Below are errors we have run into in the process of setting up our workflow using BOINC and the solutions we have used to correct them.
 
-### EXIT\_CHILD\_FAILED (195)
+### 4.1 _EXIT\_CHILD\_FAILED (195)_
 
-For a time, this was a very common error and the most difficult to
-solve. This can occur for several reasons:
+For a time, this was a very common error and the most difficult to solve. This can occur for several reasons:
 
 -   Your application has exited with a non-zero error code. Test your
     job locally to ensure that it works first before distributing it on
     BOINC.
-
 -   The computation has exited and restarted for some reason. If the job
     restarts more than 100 times, the wrapper will kill the application
     and return this error. Investigate any reason that would cause your
     application to restart many times in succession.
 
-### ERR\_RESULT\_START (-185)
+### 4.2 _ERR\_RESULT\_START (-185)_
 
-Check that the client can write to the `BOINC_DATA_DIR/slots/*` if it
-was installed with the default install paths.
+Check that the client can write to the `BOINC_DATA_DIR/slots/*` if it was installed with the default install paths.
 
-During trouble shooting, we would run boinc-client as
-`boinc-client –exit_after_finish` to look at error files and such before
-they were deleted. Often, this would cause the `slots` subdirectories to
-be owned by another user (like root) instead of boinc. You can just `rm`
-or `chown` them.
+During trouble shooting, we would run boinc-client as `boinc-client –exit_after_finish` to look at error files and such before they were deleted. Often, this would cause the `slots` subdirectories to
+be owned by another user (like root) instead of boinc. You can just `rm` or `chown` them.
 
-### EXIT\_TIME\_LIMIT\_EXCEEDED (197)
+### 4.3 _EXIT\_TIME\_LIMIT\_EXCEEDED (197)_
 
-Ensure that the supplied estimate and bound for the computation’s FLOPs
-are appropriate for the computation. We have found that setting the
-FLOPs bound to be a factor of 10 greater than the estimate to be a good
-protocol.
-
-Ackowledgements
-===============
-
-We would like to thank Zachary Hanson-Hart for help configuring the
-BOINC server on openSUSE, Gene Mayro and Jaykeen Holt for helping
-install the BOINC client software on client machines at Temple
-University, XXXXXX for helping install the client software on machines
-at Brooklyn College, and XXXXXX for anything else.
+Ensure that the supplied estimate and bound for the computation's FLOPs are appropriate for the computation. We have found that setting the FLOPs bound to be a factor of 10 greater than the estimate to be a good protocol.
