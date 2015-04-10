@@ -1,6 +1,6 @@
-# 4.1 Project Initialization and App Deployment
+# 4.1 App Deployment
 
-## 4.1.1 Project Setup
+## 4.1.1 More Project Setup
 
 Inside your project directory, which from here on out we will call `$PROJECTHOME`, do the following.
 
