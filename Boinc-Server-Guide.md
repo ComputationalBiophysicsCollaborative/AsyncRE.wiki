@@ -1,11 +1,11 @@
-# 1. Introduction
+# 3.1 Introduction
 
 We have successfully created Boinc servers on Debian/Ubuntu and openSUSE machines, both physical and virtual.  The Debian builds were typically for test or temporary servers.  The openSUSE build details the necessary steps we used to get Boinc running on our publicly-facing production server.  Both sets of
 installation instructions advocate installing from source; we have had mixed results with the `boinc-server-maker` package, and it makes recompiling several boinc-related tools difficult or impossible without also downloading the source.
 
-# 2. Basic Server Setup
-## 2.1 Debian
-### 2.1.1 User Setup
+# 3.2 Basic Server Setup
+## 3.2.1 Debian
+### 3.2.1.1 User Setup
 For all of our builds, we’ve made a user named `boincadm`. If using an existing server, creating a new user is probably best. Either way, create your user and add that group to the `www-data` group.
 
 ```bash
@@ -13,7 +13,7 @@ For all of our builds, we’ve made a user named `boincadm`. If using an existin
   sudo usermod -aG boincadm www-data
 ```
 
-### 2.1.2 Install necessary packages
+### 3.2.1.2 Install necessary packages
 
 The big things you need are all things related to:
 
@@ -36,7 +36,7 @@ On Debian, the complete list of packages we needed is as follows:
 
 We have found that for Debian/Ubuntu (unlike for openSUSE), all of the required libraries can be installed easily via `apt-get`. A couple of the libmysql packages aren't necessarily needed, but we found it easier to install all of them. Ensure that the `-dev` versions of the `openssl`, `GLU`, and `mysql` packages are installed; for `mysql`, get the `-dev` packages in addition to `mysql-server`, etc.
 
-### 2.1.3 Compiling from source
+### 3.2.1.3 Compiling from source
 
 Download the Boinc source from the Berkeley git repository:
 
@@ -63,8 +63,8 @@ However, you may find you are missing packages during `_autosetup` and `configur
 
 Once you get through `_autosetup` and `configure –disable-client –disable-manager`, don’t forget to `make`.
 
-## 2.2 openSUSE
-### 2.2.1 Server Installation
+## 3.2.2 openSUSE
+### 3.2.2.1 Server Installation
 
 First, download the source code via `git`, which we placed in `/usr/local/src/`:
 
@@ -155,9 +155,9 @@ This is especially important if you have `git pull`ed after having run `make` pr
 
 This should hopefully compile successfully and concludes the setup of the source code.
 
-# 3. Basic Project Initialization
+# 3.3 Basic Project Initialization
 
-## 3.1 Ubuntu project setup
+## 3.3.1 Ubuntu project setup
 
 This setup parallels much of what is available at the [Debian BOINC guide](https://wiki.debian.org/BOINC/ServerGuide/Initialisation). For the Debian/Ubuntu project setup, we put all of the project-specific variables in the file ` /.boinc.config`
 
@@ -205,7 +205,7 @@ to set one.
 
 If you are using the `boinc-server-maker` package, this part is tough because the package is broken in some ways as of September 2014. Read more below or skip if building from source.
 
-#### 3.1.1 Using boinc-server-maker package
+#### 3.3.1.1 Using boinc-server-maker package
 
 I had a hard time getting this to work; the hardest part was getting `make_project` to find `boinc_config_path.py`. I tried symlinking, creating a `__init__.py` file. Try the following:
 
@@ -233,7 +233,7 @@ If that doesn’t work, try adding
 
 and retrying the above `make_project` command.
 
-#### 3.1.2 Installing from source
+#### 3.3.1.2 Installing from source
 
 If installing from source, from the `/home/boincadm/`
 
@@ -252,7 +252,7 @@ If installing from source, from the `/home/boincadm/`
 
 Your project should now be ready to go. Proceed to app development.
 
-### 3.2 openSUSE Project Setup
+### 3.3.2 openSUSE Project Setup
 
 To begin the project initialization, we first made the user `boincadm` and the group `boinc`. The `boinc` group has the members `boincadm` and `wwwrun` (the user that runs `apache` on openSUSE). We set the
 `umask 0002` globally for all users in `/etc/bash.bashrc.local`, but it may be better to do this for only the two users `boincadm` and `wwwrun` instead. `umask 0007` may be better in this case to prevent world
@@ -305,7 +305,7 @@ A caveat to the configuration using `.htpasswd` is that one can not use php as c
 
 This requires `apache` to run php itself with `mod_php5`. We did not change the `php.ini` file for this project.
 
-### 3.3 Finishing Touches
+### 3.3.3 Finishing Touches
 
 Move to the install directory:
 
@@ -313,7 +313,7 @@ Move to the install directory:
     cd "$installroot"/"$projectname"
 ```
 
-#### 3.3.1 Directory Permissions
+#### 3.3.3.1 Directory Permissions
 
 Then you may need to do the following (I found I didn’t need sudo since boincadm was the owner...)
 
@@ -329,7 +329,7 @@ Then you may need to do the following (I found I didn’t need sudo since boinca
     sudo chmod o+x html/languages/ html/languages/compiled
 ```
 
-#### 3.3.2 Set up a cron job
+#### 3.3.3.2 Set up a cron job
 
 Set a cronjob to start the boinc server daemons (substitute Vim for your favorite editor)
 
@@ -338,7 +338,7 @@ Set a cronjob to start the boinc server daemons (substitute Vim for your favorit
     */5 * * * * \$INSTALLROOT/PROJECTNAME/bin/start --cron
 ```
 
-#### 3.3.3 Web Admin site
+#### 3.3.3.3 Web Admin site
 
 Make the `PROJECTNAME_ops` site password protected with whatever username/password you like
 
@@ -352,7 +352,7 @@ On some systems, you may have to use `htpasswd2` which I think requires the full
     sudo htpasswd2 -c ~/projects/PROJECTNAME/html/ops/.htpasswd USERNAME
 ```
 
-#### 3.3.4 Configure Apache
+#### 3.3.3.4 Configure Apache
 
 Config apache2 to host the site and make sure the appropriate mods are installed
 
@@ -365,7 +365,7 @@ Config apache2 to host the site and make sure the appropriate mods are installed
     sudo service apache2 restart
 ```
 
-#### 3.3.5 Fix bugs
+#### 3.3.3.5 Fix bugs
 
 Lastly, in your config.xml file, under `<config>`, add the following to fix a bug in the status website
 
@@ -379,7 +379,7 @@ On openSUSE, the pid is
     <uldl_pid>/var/run/httpd.pid</uldl_pid>
 ```
 
-#### 3.3.6 Install Virtualenv (optional)
+#### 3.3.3.6 Install Virtualenv (optional)
 
 If you need to install virtualenv and do not have or want to use sudo, follow these instructions.
 
@@ -396,7 +396,7 @@ Edit your `.bashrc` file to include something like
     source ~/virtualenv-1.11/venv/bin/activate
 ```
 
-### 3.4 VirtualBox considerations
+### 3.3.4 VirtualBox considerations
 
 If running in a virtualbox, make sure you port-forward port 80 to the guest port 80. The easiest way to do this is to run virtualbox as root. Apparently there are some other ways to route host:80 to host:8080 to guest:80 using iptables but I could'’t get it to work. Alternatively, you could just port-forward port 8080 and access your site at <http://hosturl:8080/PROJECTNAME>.
 
