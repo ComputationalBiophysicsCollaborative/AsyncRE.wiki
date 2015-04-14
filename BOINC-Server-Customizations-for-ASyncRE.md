@@ -26,7 +26,7 @@ See [[async_re_assimilator|https://github.com/ComputationalBiophysicsCollaborati
 
 The ASyncRE IMPACT module issues a launch of the ```runimpact``` script (which is expected to be in the directory where ASyncRE is launched). An example of a ```runimpact``` script for BOINC is given below. It takes as arguments the working directory, the job name, the replica number and the cycle number. It returns the work unit id assigned by BOINC as returned by ```create_work_v2```.
 
-```
+```bash
  #!/bin/bash
 app="main1m"
 wdir=$1
