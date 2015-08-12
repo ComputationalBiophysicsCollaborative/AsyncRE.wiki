@@ -409,7 +409,7 @@ SET datadir="%PROGRAMDATA%\BOINC\"
 
 ECHO Copying configuration files...
 COPY cc_config.xml %datadir%
-COPY account_cb2.cst.temple.edu_boincimpact.xml %datadir%
+COPY account_PROJECT_NAME_HERE.xml %datadir%
 ::COPY global_prefs_override.xml %datadir%
 COPY remote_hosts.cfg %datadir%
 DEL "%datadir%global_prefs_override.xml"
